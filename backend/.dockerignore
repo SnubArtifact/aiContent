@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+google-credentials.json
+*.log
+coverage
+.git
+.vscode
+.idea

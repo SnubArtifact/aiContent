@@ -1,0 +1,81 @@
+# Render Blueprint — deploys backend + frontend together.
+# After pushing this repo to GitHub, point Render at it via
+# https://dashboard.render.com/blueprints and this file is auto-detected.
+#
+# Two services are defined:
+#   - viral-backend   (NestJS on port 3001)
+#   - viral-frontend  (Next.js on port 3002, talks to the backend)
+#
+# Secrets you must paste in the Render dashboard (don't commit them):
+#   - GEMINI_API_KEY          (from https://aistudio.google.com/apikey)
+#   - GOOGLE_SHEETS_ID        (from your spreadsheet URL)
+#   - GOOGLE_CLOUD_PROJECT_ID (e.g. aicontent-497820)
+#   - YOUTUBE_API_KEY         (optional, for real YouTube collection)
+#   - INSTAGRAM_ACCESS_TOKEN  (optional)
+#
+# And one Secret File mounted at /etc/secrets/google-credentials.json:
+#   - the freshly-rotated service account key JSON
+
+services:
+  # ─── Backend ──────────────────────────────────────────────────────────────
+  - type: web
+    name: viral-backend
+    runtime: docker
+    region: oregon
+    plan: starter         # 512MB / 0.5 CPU. Free tier spins down idle — fine for a private demo.
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      # After the frontend deploys, set this to its public URL (e.g.
+      # https://viral-frontend.onrender.com) in the Render dashboard.
+      - key: CORS_ORIGIN
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: VEO_MODEL
+        value: veo-3.0-generate-001
+      - key: VEO_LOCATION
+        value: us-central1
+      # Mount-point matches the Dockerfile's GOOGLE_*_CREDENTIALS_PATH defaults.
+      - key: GOOGLE_SHEETS_CREDENTIALS_PATH
+        value: /etc/secrets/google-credentials.json
+      - key: GOOGLE_CLOUD_CREDENTIALS_PATH
+        value: /etc/secrets/google-credentials.json
+      # Paste real values in the Render dashboard:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_SHEETS_ID
+        sync: false
+      - key: GOOGLE_CLOUD_PROJECT_ID
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: INSTAGRAM_ACCESS_TOKEN
+        sync: false
+
+  # ─── Frontend ─────────────────────────────────────────────────────────────
+  - type: web
+    name: viral-frontend
+    runtime: docker
+    region: oregon
+    plan: starter
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    # NEXT_PUBLIC_API_URL is baked into the client bundle at BUILD time, so
+    # it has to be a build arg, not just a runtime env var. After the backend
+    # service deploys once, copy its public URL (e.g.
+    # https://viral-backend.onrender.com) and paste it + "/api" in the Render
+    # dashboard for this build arg, then trigger a rebuild.
+    dockerBuildArgs:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false       # set in dashboard: https://<backend>.onrender.com/api
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3002

@@ -1,0 +1,60 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Testing
+coverage
+
+# Production
+dist
+build
+.next
+out
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.turbo
+.env.*.local
+videos/
+uploads/
+
+# Secrets — NEVER commit these
+credentials.json
+google-credentials.json
+**/google-credentials.json
+service-account*.json
+*-credentials.json
+*.pem
+*.key
+
+# Generated video output
+output/
+rendered/
+*.mp4
+*.mov
+*.webm
